@@ -494,4 +494,222 @@ async function saveProfile(){
  const name=document.getElementById("nameInput").value.trim().slice(0,24);
  if(!name){alert("Wpisz nazwę profilu.");return}
  const {error}=await db.from("profiles").update({username:name}).eq("id",currentUser.id);
- if(error){alert("Nie udało się zapisać profilu: "+error.me
+ 
+  if(error){
+    alert("Nie udało się zapisać profilu: "+error.message);
+    return;
+  }
+  profileName=name;
+  localStorage.setItem("dramio_name",name);
+  updateProfileUI();
+  alert("Profil został zapisany.");
+}
+
+/* PANEL ADMINISTRATORA */
+async function loadAdminProductions(){
+  if(!currentUser || !isAdmin){
+    document.getElementById("adminProductions").textContent="Brak dostępu.";
+    return;
+  }
+
+  const area=document.getElementById("adminProductions");
+  area.textContent="Ładowanie produkcji...";
+
+  const {data,error}=await db.from("productions")
+    .select("*").order("created_at",{ascending:false});
+
+  if(error){
+    area.textContent="Błąd pobierania: "+error.message;
+    return;
+  }
+
+  if(!data || !data.length){
+    area.textContent="Nie dodano jeszcze żadnej produkcji.";
+    return;
+  }
+
+  area.innerHTML=data.map(p=>`
+    <div class="admin-item">
+      <strong>${esc(p.title)}</strong>
+      <p class="small muted">${p.type==="movie"?"Film":"Serial"} • ${p.published?"Opublikowany":"Ukryty"}</p>
+      <button onclick="openEpisodePanel('${p.id}','${esc(p.title)}')">ODCINKI</button>
+      <button class="secondary" onclick="toggleProductionPublished('${p.id}',${!p.published})">${p.published?"UKRYJ":"OPUBLIKUJ"}</button>
+      <button class="danger" onclick="deleteProduction('${p.id}')">USUŃ</button>
+    </div>
+  `).join("");
+}
+
+async function createProduction(){
+  if(!currentUser || !isAdmin){
+    alert("Brak uprawnień administratora.");
+    return;
+  }
+
+  const title=document.getElementById("newTitle").value.trim();
+  const type=document.getElementById("newType").value;
+  const category=document.getElementById("newCategory").value.trim();
+  const description=document.getElementById("newDescription").value.trim();
+  const file=document.getElementById("newPoster").files[0];
+
+  if(!title){
+    setStatus("createStatus","Wpisz tytuł produkcji.");
+    return;
+  }
+
+  setStatus("createStatus","Zapisywanie produkcji...");
+
+  let posterPath=null;
+
+  if(file){
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    posterPath=currentUser.id+"/"+Date.now()+"-"+safeName;
+
+    const {error:uploadError}=await db.storage
+      .from(BUCKET).upload(posterPath,file,{upsert:false});
+
+    if(uploadError){
+      setStatus("createStatus","Błąd plakatu: "+uploadError.message);
+      return;
+    }
+  }
+
+  const {error}=await db.from("productions").insert({
+    title,type,category,description,
+    poster_url:posterPath,
+    published:false
+  });
+
+  if(error){
+    setStatus("createStatus","Błąd zapisu: "+error.message);
+    return;
+  }
+
+  document.getElementById("newTitle").value="";
+  document.getElementById("newCategory").value="";
+  document.getElementById("newDescription").value="";
+  document.getElementById("newPoster").value="";
+
+  setStatus("createStatus","Produkcja została dodana.");
+  await loadAdminProductions();
+}
+
+async function toggleProductionPublished(id,published){
+  if(!isAdmin)return;
+
+  const {error}=await db.from("productions")
+    .update({published}).eq("id",id);
+
+  if(error){
+    alert("Nie udało się zmienić publikacji: "+error.message);
+    return;
+  }
+
+  await loadAdminProductions();
+  await loadPublishedProductions();
+}
+
+async function deleteProduction(id){
+  if(!isAdmin)return;
+  if(!confirm("Czy na pewno chcesz usunąć tę produkcję i jej odcinki?"))return;
+
+  const {error}=await db.from("productions").delete().eq("id",id);
+
+  if(error){
+    alert("Nie udało się usunąć: "+error.message);
+    return;
+  }
+
+  await loadAdminProductions();
+  await loadPublishedProductions();
+}
+
+function openEpisodePanel(id,title){
+  if(!isAdmin)return;
+
+  selectedProduction=id;
+  document.getElementById("episodeHeading").textContent="Odcinki: "+title;
+  document.getElementById("episodePanel").classList.remove("hidden");
+  document.getElementById("episodeNumber").value="1";
+  document.getElementById("episodeTitle").value="";
+  document.getElementById("episodeDescription").value="";
+  document.getElementById("episodeUrl").value="";
+  setStatus("episodeStatus","");
+}
+
+function closeEpisodePanel(){
+  selectedProduction=null;
+  document.getElementById("episodePanel").classList.add("hidden");
+}
+
+async function createEpisode(){
+  if(!currentUser || !isAdmin || !selectedProduction)return;
+
+  const number=Number(document.getElementById("episodeNumber").value);
+  const title=document.getElementById("episodeTitle").value.trim();
+  const description=document.getElementById("episodeDescription").value.trim();
+  const videoUrl=document.getElementById("episodeUrl").value.trim();
+
+  if(!title || !Number.isInteger(number) || number<1){
+    setStatus("episodeStatus","Podaj prawidłowy numer i tytuł odcinka.");
+    return;
+  }
+
+  setStatus("episodeStatus","Zapisywanie odcinka...");
+
+  const {error}=await db.from("episodes").insert({
+    production_id:selectedProduction,
+    episode_number:number,
+    title,
+    description,
+    video_url:videoUrl || null,
+    published:false
+  });
+
+  if(error){
+    setStatus("episodeStatus","Błąd: "+error.message);
+    return;
+  }
+
+  setStatus("episodeStatus","Odcinek został dodany. Jest obecnie ukryty.");
+  document.getElementById("episodeNumber").value=String(number+1);
+  document.getElementById("episodeTitle").value="";
+  document.getElementById("episodeDescription").value="";
+  document.getElementById("episodeUrl").value="";
+}
+
+/* URUCHOMIENIE APLIKACJI */
+async function initializeDramio(){
+  saveCoins();
+  saveFavorites();
+  renderCatalogs();
+  updateProfileUI();
+
+  await loadPublishedProductions();
+
+  const {data,error}=await db.auth.getSession();
+
+  if(!error && data.session){
+    currentUser=data.session.user;
+    await afterLogin();
+  }
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_IN" && session){
+    currentUser=session.user;
+    setTimeout(()=>afterLogin(),0);
+  }
+
+  if(event==="SIGNED_OUT"){
+    currentUser=null;
+    isAdmin=false;
+    updateProfileUI();
+  }
+});
+
+initializeDramio().catch(error=>{
+  console.error("DRAMIO:",error);
+});
+</script>
+</body>
+</html>
