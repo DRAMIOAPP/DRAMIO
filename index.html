@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -8,418 +7,491 @@
 <meta name="description" content="DRAMIO — Historie, które zostają z Tobą.">
 <link rel="manifest" href="./manifest.json">
 <title>DRAMIO — Historie, które zostają z Tobą.</title>
+
 <style>
+:root{
+ --gold:#e4bd70;--gold2:#f8df9e;--bg:#08060c;
+ --panel:#15111d;--panel2:#211a2b;--muted:#a69caf;
+ --text:#fffaf0;--border:#3b3045;--red:#d66b75;
+}
 *{box-sizing:border-box}
-:root{--gold:#e4bd70;--gold2:#f8df9e;--bg:#08060c;--panel:#15111d;--muted:#a69caf;--line:rgba(228,189,112,.2)}
-body{margin:0;background:radial-gradient(ellipse at 50% -10%,#30213a,transparent 55%),var(--bg);color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding-bottom:85px}
-header{position:sticky;top:0;z-index:10;background:rgba(8,6,12,.96);border-bottom:1px solid var(--line);padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
-.logo{color:var(--gold);font: bold 25px Georgia}
-.tagline{font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:3px}
-button{border:1px solid var(--gold);background:linear-gradient(135deg,#f8df9e,#b9873d);color:#160f09;border-radius:10px;padding:12px 15px;font-weight:bold;cursor:pointer}
-button.secondary{background:#19131f;color:var(--gold);border-color:var(--line)}
-button:disabled{opacity:.5;cursor:not-allowed}
+body{
+ margin:0;background:radial-gradient(ellipse at top,#24172c 0,#08060c 55%);
+ color:var(--text);font-family:Arial,sans-serif;min-height:100vh;
+ padding-bottom:85px
+}
+header{
+ position:sticky;top:0;z-index:10;background:#09070df2;
+ border-bottom:1px solid #55432c;padding:13px 16px;
+ display:flex;align-items:center;justify-content:space-between
+}
+.brand{font-family:Georgia,serif;color:var(--gold);font-size:25px;letter-spacing:3px}
+.tagline{font-size:10px;color:var(--muted);margin-top:3px}
+.coins{border:1px solid var(--gold);border-radius:20px;padding:8px 12px;color:var(--gold);font-size:13px}
 main{max-width:850px;margin:auto;padding:16px}
+.view{display:none}.view.active{display:block}
+.hero{
+ min-height:310px;border:1px solid #57442d;border-radius:20px;
+ padding:30px 22px;display:flex;flex-direction:column;justify-content:end;
+ background:linear-gradient(0deg,#09070df5,#09070d20),
+ radial-gradient(circle at 75% 20%,#75502c,#25172d 45%,#09070d);
+ overflow:hidden
+}
+.eyebrow{color:var(--gold);letter-spacing:3px;font-size:10px}
 h1,h2,h3{font-family:Georgia,serif}
-h1{font-size:35px;color:var(--gold2);line-height:1.15}
-h2{font-size:25px;color:var(--gold2)}
-p{line-height:1.5}
+h1{font-size:36px;margin:12px 0}
+h2{color:var(--gold2);font-size:25px}
+p{line-height:1.55}
 .muted{color:var(--muted)}
-.hero{min-height:310px;padding:23px;border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(0deg,#08060c,transparent),radial-gradient(circle at 70% 20%,#79552d,transparent 40%),#211729;margin:12px 0 25px}
-.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
-.poster{height:155px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;background:radial-gradient(circle at 50% 20%,#79552d,transparent 60%),#211729;color:var(--gold2);font:20px Georgia}
-.card-content{padding:12px}
-.card h3{margin:0 0 7px;font-size:17px}
-.card p{color:var(--muted);font-size:12px}
-.card-actions{display:flex;gap:6px}
-.card-actions button{flex:1;padding:9px 5px;font-size:12px}
-section{margin-bottom:24px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}
-input{width:100%;padding:13px;margin:7px 0 13px;border-radius:9px;border:1px solid var(--line);background:#09070d;color:white;font-size:15px}
-label{font-size:13px;color:var(--gold2)}
-.notice,.status{font-size:13px;color:var(--muted);line-height:1.5}
-.status{color:var(--gold)}
+button,.button{
+ border:1px solid var(--gold);background:linear-gradient(135deg,#f8df9e,#bd8d45);
+ color:#170f09;padding:12px 17px;border-radius:9px;font-weight:bold;
+ cursor:pointer;text-decoration:none;display:inline-block
+}
+button.secondary,.button.secondary{
+ background:#211a2b;color:var(--gold);border-color:#6b563b
+}
+button.danger{background:#381b24;color:#ffdce0;border-color:#82434e}
+button:disabled{opacity:.5}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:13px;overflow:hidden
+}
+.poster{
+ width:100%;aspect-ratio:3/4;object-fit:cover;
+ background:linear-gradient(145deg,#38243d,#100d16);
+ display:block
+}
+.card-body{padding:11px}
+.card h3{margin:4px 0 7px;font-size:17px}
+.tag{color:var(--gold);font-size:10px;letter-spacing:1px}
+.card p{font-size:12px;color:var(--muted);margin:5px 0 10px}
+.card-actions{display:flex;gap:7px;align-items:center}
+.card-actions button{padding:8px 10px;font-size:12px;flex:1}
+.panel{
+ background:var(--panel);border:1px solid var(--border);
+ padding:16px;border-radius:13px;margin:13px 0
+}
+input,textarea,select{
+ width:100%;background:#0d0a12;color:white;border:1px solid #51445d;
+ border-radius:8px;padding:12px;margin:6px 0 13px;font-size:14px
+}
+textarea{min-height:90px;resize:vertical}
+label{font-size:12px;color:var(--gold2)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav{
+ position:fixed;bottom:0;left:0;right:0;z-index:20;
+ display:flex;justify-content:space-around;gap:3px;
+ background:#0b0810f5;border-top:1px solid #4a3928;padding:9px 3px;
+ padding-bottom:max(9px,env(safe-area-inset-bottom))
+}
+nav button{
+ background:transparent;border:0;color:var(--muted);
+ padding:7px 3px;font-size:10px;flex:1
+}
+nav button.active{color:var(--gold);background:#211a2b}
+nav span{display:block;font-size:17px;margin-bottom:3px}
+.status{font-size:12px;color:var(--muted);margin:10px 0}
+.gold{color:var(--gold)}
 .hidden{display:none!important}
-.form-buttons{display:flex;gap:8px;flex-wrap:wrap}
-.form-buttons button{flex:1}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:rgba(12,9,16,.98);border-top:1px solid var(--line);padding:9px 2px calc(9px + env(safe-area-inset-bottom))}
-nav button{background:transparent;border:0;color:var(--muted);padding:7px 2px;font-size:10px;flex:1}
-nav button.active{color:var(--gold)}
-footer{text-align:center;color:#766d7d;font-size:11px;padding:20px}
-@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.poster{height:190px}}
+hr{border:0;border-top:1px solid var(--border);margin:18px 0}
+.episode{
+ background:#211a2b;border:1px solid var(--border);
+ padding:12px;border-radius:9px;margin:8px 0
+}
+.episode button{margin-top:8px}
+video{width:100%;border-radius:10px;background:#000;margin-top:12px}
+.admin-item{padding:12px;background:#211a2b;border-radius:10px;margin:9px 0}
+.admin-item button{margin:4px 3px 0 0;padding:8px 10px;font-size:12px}
+.small{font-size:11px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{min-height:390px}}
 </style>
 </head>
-<body>
 
+<body>
 <header>
-<div>
-<div class="logo">♛ DRAMIO</div>
-<div class="tagline">HISTORIE, KTÓRE ZOSTAJĄ Z TOBĄ.</div>
-</div>
-<button onclick="showView('wallet')">◈ <span id="headerCoins">250</span></button>
+ <div>
+  <div class="brand">♛ DRAMIO</div>
+  <div class="tagline">Historie, które zostają z Tobą.</div>
+ </div>
+ <div class="coins">✦ <span id="headerCoins">250</span></div>
 </header>
 
 <main>
-<section id="homeView">
-<div class="hero">
-<div class="eyebrow">ORYGINALNA HISTORIA DRAMIO</div>
-<h1>THE HIDDEN BILLIONAIRE</h1>
-<p>Wszyscy widzą w nim zwykłego człowieka. Nikt nie podejrzewa, kim naprawdę jest.</p>
-<button onclick="openSeries('hidden')">ODKRYJ HISTORIĘ</button>
-</div>
-<h2>Odkryj DRAMIO</h2>
-<p class="muted">Historie, od których trudno się oderwać.</p>
-<div class="grid" id="homeCatalog"></div>
+<section id="home" class="view active">
+ <div class="hero">
+  <div class="eyebrow">ORYGINALNA HISTORIA DRAMIO</div>
+  <h1>THE HIDDEN BILLIONAIRE</h1>
+  <p>Wszyscy widzą w nim zwykłego człowieka. Nikt nie podejrzewa, kim naprawdę jest.</p>
+  <div><button onclick="openStatic('hidden')">ODKRYJ HISTORIĘ</button></div>
+ </div>
+ <div class="section-head"><h2>Odkryj DRAMIO</h2></div>
+ <p class="muted">Historie, od których trudno się oderwać.</p>
+ <div id="homeCatalog" class="grid"></div>
 </section>
 
-<section id="seriesView" class="hidden">
-<h2>Seriale DRAMIO</h2>
-<div class="grid" id="seriesCatalog"></div>
+<section id="series" class="view">
+ <h2>Seriale</h2>
+ <p class="muted">Historie pełne emocji, tajemnic i zwrotów akcji.</p>
+ <div id="seriesCatalog" class="grid"></div>
 </section>
 
-<section id="moviesView" class="hidden">
-<h2>Filmy</h2>
-<div class="panel"><h3>Już wkrótce</h3><p class="muted">Pracujemy nad filmami DRAMIO.</p></div>
+<section id="movies" class="view">
+ <h2>Filmy</h2>
+ <div id="movieCatalog" class="grid"></div>
 </section>
 
-<section id="favoritesView" class="hidden">
-<h2>Moje ulubione</h2>
-<p id="favoritesMessage" class="muted"></p>
-<div class="grid" id="favoritesCatalog"></div>
+<section id="favorites" class="view">
+ <h2>Ulubione</h2>
+ <div id="favoritesCatalog" class="grid"></div>
+ <p id="emptyFavorites" class="muted">Nie masz jeszcze zapisanych historii.</p>
 </section>
 
-<section id="playerView" class="hidden">
-<button class="secondary" onclick="showView('series')">← Wróć do seriali</button>
-<div class="panel">
-<div class="eyebrow">DRAMIO ORIGINAL</div>
-<h2 id="playerTitle">Historia</h2>
-<div class="poster" style="height:210px">♛ DRAMIO</div>
-<h3>Odcinek 1</h3>
-<p class="notice">Odtwarzacz zostanie uruchomiony po dodaniu materiału wideo.</p>
-</div>
+<section id="player" class="view">
+ <button class="secondary" onclick="showView('series')">← Wróć</button>
+ <div id="playerContent"></div>
 </section>
 
-<section id="profileView" class="hidden">
-<h2>Twój profil</h2>
-<div class="panel">
-<div style="font-size:42px;color:var(--gold)">♛</div>
-<h3 id="profileName">Widz DRAMIO</h3>
-<p class="muted" id="profileEmail">Nie jesteś zalogowany.</p>
-<p>Status: <strong id="profileVipStatus">STANDARD</strong></p>
-<p>Monety: <strong id="profileCoins">250</strong></p>
-</div>
+<section id="profile" class="view">
+ <h2>Twój profil</h2>
+ <div class="panel">
+  <h3 id="profileName">Widz DRAMIO</h3>
+  <p class="muted" id="profileEmail">Nie jesteś zalogowany.</p>
+  <p>Status: <strong id="profileVipStatus" class="gold">STANDARD</strong></p>
+  <p>Monety: <strong id="profileCoins" class="gold">250</strong></p>
+  <p class="muted" id="favoriteCount">Ulubione: 0</p>
+ </div>
 
-<div class="panel">
-<h3>Konto DRAMIO</h3>
-<div id="authLoggedOut">
-<label for="authName">Nazwa użytkownika</label>
-<input id="authName" maxlength="24" placeholder="Twoja nazwa">
-<label for="authEmail">Adres e-mail</label>
-<input id="authEmail" type="email" autocomplete="email" placeholder="E-mail">
-<label for="authPassword">Hasło</label>
-<input id="authPassword" type="password" autocomplete="current-password" placeholder="Hasło">
-<div class="form-buttons">
-<button onclick="signUp()">Utwórz konto</button>
-<button class="secondary" onclick="signIn()">Zaloguj</button>
-</div>
-</div>
-<div id="authLoggedIn" class="hidden">
-<label for="nameInput">Zmień nazwę profilu</label>
-<input id="nameInput" maxlength="24" placeholder="Nazwa profilu">
-<button onclick="saveProfile()">ZAPISZ ZMIANY</button>
-<button class="secondary" onclick="signOut()" style="margin-top:10px">Wyloguj się</button>
-</div>
-<p class="status" id="authMessage"></p>
-<p class="notice">Przy rejestracji może być wymagane potwierdzenie adresu e-mail. Sprawdź swoją skrzynkę.</p>
-</div>
+ <div class="panel" id="authPanel">
+  <h3>Logowanie</h3>
+  <label>Adres e-mail</label>
+  <input id="authEmail" type="email" autocomplete="email" placeholder="Twój e-mail">
+  <label>Hasło</label>
+  <input id="authPassword" type="password" autocomplete="current-password" placeholder="Hasło">
+  <button onclick="signIn()">ZALOGUJ SIĘ</button>
+  <button class="secondary" onclick="signUp()">ZAŁÓŻ KONTO</button>
+  <p class="status" id="authStatus"></p>
+  <p class="small muted">Jeśli rejestracja wymaga potwierdzenia, sprawdź swoją skrzynkę e-mail. Konto i usługę powinien nadzorować rodzic lub opiekun.</p>
+ </div>
 
-<div class="panel">
-<h3>DRAMIO VIP</h3>
-<p class="muted">Odcinki bez monet • Premiery VIP • Złota odznaka • Bez reklam</p>
-<button onclick="showView('vip')">Poznaj DRAMIO VIP</button>
-</div>
+ <div class="panel hidden" id="accountPanel">
+  <h3>Ustawienia konta</h3>
+  <label>Nazwa profilu</label>
+  <input id="nameInput" maxlength="24" placeholder="Nazwa użytkownika">
+  <button onclick="saveProfile()">ZAPISZ ZMIANY</button>
+  <button class="secondary" onclick="signOut()">WYLOGUJ</button>
+ </div>
+
+ <div class="panel">
+  <h3>Panel DRAMIO</h3>
+  <button class="secondary" onclick="showView('wallet')">Mój portfel</button>
+  <button class="secondary" onclick="showView('vip')">DRAMIO VIP</button>
+  <button id="adminOpen" class="hidden" onclick="showView('admin')">♛ PANEL ADMINISTRATORA</button>
+ </div>
 </section>
 
-<section id="walletView" class="hidden">
-<h2>Portfel DRAMIO</h2>
-<div class="panel">
-<div class="eyebrow">TWOJE MONETY</div>
-<h1>◈ <span id="walletCoins">250</span></h1>
-<p class="muted">Monety demonstracyjne zapisane lokalnie na tym urządzeniu.</p>
-<button onclick="claimDailyCoins()" id="dailyButton">Odbierz dzienną nagrodę +25</button>
-<p class="status" id="dailyMessage"></p>
-</div>
-<p class="notice">Monety nie mają wartości pieniężnej. Nie można ich kupować ani wypłacać.</p>
+<section id="wallet" class="view">
+ <button class="secondary" onclick="showView('profile')">← Profil</button>
+ <h2>Portfel DRAMIO</h2>
+ <div class="panel">
+  <p>Twoje monety</p>
+  <h1 class="gold">✦ <span id="walletCoins">250</span></h1>
+  <p class="muted">Monety demonstracyjne zapisane na tym urządzeniu. Nie mają wartości pieniężnej.</p>
+  <button onclick="claimDailyCoins()" id="dailyButton">Odbierz dzienną nagrodę +25</button>
+  <p id="dailyStatus" class="status"></p>
+ </div>
 </section>
 
-<section id="vipView" class="hidden">
-<h2>♛ DRAMIO VIP</h2>
-<div class="panel">
-<h3>Dołącz do świata VIP</h3>
-<p>• Odcinki bez monet</p>
-<p>• Premiery VIP</p>
-<p>• Złota odznaka</p>
-<p>• Bez reklam</p>
-<hr>
-<p>7 dni — 39,99 zł</p>
-<p>Miesiąc — 79,99 zł</p>
-<p>Rok — 434,99 zł</p>
-<p class="notice">Plany są tylko prezentacją. Płatności nie są aktywne.</p>
-</div>
+<section id="vip" class="view">
+ <button class="secondary" onclick="showView('profile')">← Profil</button>
+ <h2>♛ DRAMIO VIP</h2>
+ <div class="panel">
+  <p class="gold">Korzyści członkostwa</p>
+  <p>✓ Odcinki bez monet</p>
+  <p>✓ Premiery VIP</p>
+  <p>✓ Złota odznaka</p>
+  <p>✓ Bez reklam</p>
+  <hr>
+  <p>7 dni — 39,99 zł</p>
+  <p>Miesięczny — 79,99 zł</p>
+  <p>Roczny — 434,99 zł</p>
+  <p class="muted small">To prezentacja planów. Zakup i płatności nie są jeszcze aktywne.</p>
+ </div>
+</section>
+
+<section id="admin" class="view">
+ <button class="secondary" onclick="showView('profile')">← Profil</button>
+ <h2>♛ Panel administratora</h2>
+ <p class="muted">Zarządzanie serialami, filmami i odcinkami.</p>
+
+ <div class="panel">
+  <h3>Dodaj produkcję</h3>
+  <label>Tytuł</label>
+  <input id="newTitle" placeholder="Nazwa serialu lub filmu">
+  <div class="form-row">
+   <div>
+    <label>Rodzaj</label>
+    <select id="newType">
+     <option value="series">Serial</option>
+     <option value="movie">Film</option>
+    </select>
+   </div>
+   <div>
+    <label>Kategoria</label>
+    <input id="newCategory" placeholder="Dramat, thriller...">
+   </div>
+  </div>
+  <label>Opis</label>
+  <textarea id="newDescription" placeholder="Opis produkcji"></textarea>
+  <label>Plakat (obraz)</label>
+  <input id="newPoster" type="file" accept="image/*">
+  <button onclick="createProduction()">DODAJ DO KATALOGU</button>
+  <p id="createStatus" class="status"></p>
+ </div>
+
+ <div class="panel">
+  <h3>Twoje produkcje</h3>
+  <div id="adminProductions">Ładowanie...</div>
+ </div>
+
+ <div class="panel hidden" id="episodePanel">
+  <h3 id="episodeHeading">Dodaj odcinek</h3>
+  <label>Numer odcinka</label>
+  <input id="episodeNumber" type="number" min="1" value="1">
+  <label>Tytuł odcinka</label>
+  <input id="episodeTitle" placeholder="Tytuł odcinka">
+  <label>Opis</label>
+  <textarea id="episodeDescription" placeholder="Opis odcinka"></textarea>
+  <label>Adres filmu (MP4 lub obsługiwany adres wideo)</label>
+  <input id="episodeUrl" type="url" placeholder="https://...">
+  <p class="muted small">Plik wideo musi być wcześniej umieszczony w zewnętrznej usłudze hostingu wideo. To pole nie przesyła filmu do Supabase.</p>
+  <button onclick="createEpisode()">DODAJ ODCINEK</button>
+  <button class="secondary" onclick="closeEpisodePanel()">ZAMKNIJ</button>
+  <p id="episodeStatus" class="status"></p>
+ </div>
 </section>
 </main>
 
 <nav>
-<button class="active" data-view="home" onclick="showView('home')">⌂<br>Główna</button>
-<button data-view="series" onclick="showView('series')">▣<br>Seriale</button>
-<button data-view="movies" onclick="showView('movies')">▶<br>Filmy</button>
-<button data-view="favorites" onclick="showView('favorites')">♡<br>Ulubione</button>
-<button data-view="profile" onclick="showView('profile')">♙<br>Profil</button>
+ <button class="active" data-view="home" onclick="showView('home')"><span>⌂</span>Główna</button>
+ <button data-view="series" onclick="showView('series')"><span>▣</span>Seriale</button>
+ <button data-view="movies" onclick="showView('movies')"><span>▤</span>Filmy</button>
+ <button data-view="favorites" onclick="showView('favorites')"><span>♡</span>Ulubione</button>
+ <button data-view="profile" onclick="showView('profile')"><span>♙</span>Profil</button>
 </nav>
-<footer>DRAMIO © 2026<br>Historie, które zostają z Tobą.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* KONFIGURACJA SUPABASE */
 const SUPABASE_URL = "https://dvgmkwkiddzzoeukonao.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_3G1tn2u5BrRL5xFuPn_AUw_JMQjOvW-";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const BUCKET = "dramio-posters";
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-
-const shows = [
-{id:"hidden",title:"The Hidden Billionaire",genre:"DRAMAT • TAJEMNICA",description:"Kim naprawdę jest Edward?"},
-{id:"poburzy",title:"Po burzy",genre:"ROMANS • DRAMAT",description:"Nie każda prawda przynosi spokój."},
-{id:"ostatni",title:"Ostatni sekret",genre:"THRILLER",description:"Niektóre tajemnice powinny pozostać ukryte."},
-{id:"zemsta",title:"Zemsta ma imię",genre:"DRAMAT • THRILLER",description:"Przeszłość nigdy nie odchodzi na zawsze."}
+/* PODSTAWOWE DANE */
+const staticShows = [
+ {id:"hidden",title:"The Hidden Billionaire",type:"series",category:"DRAMAT • TAJEMNICA",description:"Kim naprawdę jest człowiek, którego wszyscy lekceważą?"},
+ {id:"poburzy",title:"Po burzy",type:"series",category:"ROMANS • DRAMAT",description:"Niektóre uczucia przetrwają nawet najtrudniejsze chwile."},
+ {id:"ostatni",title:"Ostatni sekret",type:"series",category:"THRILLER",description:"Prawda potrafi zmienić wszystko."},
+ {id:"zemsta",title:"Zemsta ma imię",type:"series",category:"DRAMAT • THRILLER",description:"Każda tajemnica ma swoją cenę."}
 ];
-
+let productions = [];
 let currentUser = null;
-let favorites = [];
-let currentShow = null;
+let isAdmin = false;
+let selectedProduction = null;
+let favorites = JSON.parse(localStorage.getItem("dramio_favorites") || "[]");
+let coins = Number(localStorage.getItem("dramio_coins") || 250);
+let profileName = localStorage.getItem("dramio_name") || "Widz DRAMIO";
 
-function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+function esc(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
-
-function getCoins(){return Number(localStorage.getItem("dramio_coins")||250)}
-
-function updateCoins(){
-const n=getCoins();
-document.getElementById("headerCoins").textContent=n;
-document.getElementById("profileCoins").textContent=n;
-document.getElementById("walletCoins").textContent=n;
+function setStatus(id,message){
+ const el=document.getElementById(id);
+ if(el) el.textContent=message;
 }
-
-function renderCatalog(targetId,list){
-const target=document.getElementById(targetId);
-target.innerHTML="";
-list.forEach(show=>{
-const saved=favorites.includes(show.id);
-const card=document.createElement("article");
-card.className="card";
-card.innerHTML=`
-<div class="poster">♛<br>${escapeHTML(show.title)}</div>
-<div class="card-content">
-<h3>${escapeHTML(show.title)}</h3>
-<p>${escapeHTML(show.genre)}</p>
-<p>${escapeHTML(show.description)}</p>
-<div class="card-actions">
-<button onclick="openSeries('${show.id}')">Oglądaj</button>
-<button class="secondary" onclick="toggleFavorite('${show.id}')">${saved?"♥":"♡"}</button>
-</div></div>`;
-target.appendChild(card);
-});
-}
-
-function renderAll(){
-renderCatalog("homeCatalog",shows);
-renderCatalog("seriesCatalog",shows);
-const saved=shows.filter(s=>favorites.includes(s.id));
-renderCatalog("favoritesCatalog",saved);
-document.getElementById("favoritesMessage").textContent=saved.length?"Twoje zapisane historie.":"Nie masz jeszcze zapisanych historii.";
-}
-
+function allItems(){return [...staticShows,...productions]}
+function getItem(id){return allItems().find(x=>x.id===id)}
 function showView(name){
-["home","series","movies","favorites","player","profile","wallet","vip"].forEach(v=>{
-document.getElementById(v+"View").classList.toggle("hidden",v!==name);
-});
-document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
-if(name==="favorites")renderAll();
-if(name==="profile")updateProfileUI();
-window.scrollTo({top:0,behavior:"smooth"});
+ document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+ const view=document.getElementById(name);
+ if(view)view.classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+ if(name==="favorites")renderFavorites();
+ if(name==="admin")loadAdminProductions();
+ if(name==="profile")updateProfileUI();
+ window.scrollTo(0,0);
+}
+function saveCoins(){
+ localStorage.setItem("dramio_coins",String(coins));
+ ["headerCoins","profileCoins","walletCoins"].forEach(id=>{
+  const el=document.getElementById(id);if(el)el.textContent=coins;
+ });
+}
+function saveFavorites(){
+ localStorage.setItem("dramio_favorites",JSON.stringify(favorites));
+ document.getElementById("favoriteCount").textContent="Ulubione: "+favorites.length;
+}
+function isFavorite(id){return favorites.includes(id)}
+function toggleFavorite(id){
+ if(isFavorite(id))favorites=favorites.filter(x=>x!==id);
+ else favorites.push(id);
+ saveFavorites();
+ if(currentUser){
+  if(isFavorite(id)){
+   db.from("favorites").upsert({user_id:currentUser.id,series_id:String(id)}).then(()=>{});
+  }else{
+   db.from("favorites").delete().eq("user_id",currentUser.id).eq("series_id",String(id)).then(()=>{});
+  }
+ }
+ renderCatalogs();
+ renderFavorites();
+}
+function posterMarkup(item){
+ if(item.posterDisplay)return `<img class="poster" src="${esc(item.posterDisplay)}" alt="">`;
+ return `<div class="poster"></div>`;
+}
+function cardMarkup(item){
+ return `<article class="card">
+  ${posterMarkup(item)}
+  <div class="card-body">
+   <div class="tag">${esc(item.category || (item.type==="movie"?"FILM":"SERIAL"))}</div>
+   <h3>${esc(item.title)}</h3>
+   <p>${esc(item.description || "")}</p>
+   <div class="card-actions">
+    <button onclick="openItem('${esc(item.id)}')">Otwórz</button>
+    <button class="secondary" onclick="toggleFavorite('${esc(item.id)}')">${isFavorite(item.id)?"♥":"♡"}</button>
+   </div>
+  </div>
+ </article>`;
+}
+function renderCatalogs(){
+ const series=allItems().filter(x=>x.type==="series");
+ const movies=allItems().filter(x=>x.type==="movie");
+ document.getElementById("homeCatalog").innerHTML=series.slice(0,4).map(cardMarkup).join("");
+ document.getElementById("seriesCatalog").innerHTML=series.map(cardMarkup).join("") || "<p class='muted'>Brak seriali.</p>";
+ document.getElementById("movieCatalog").innerHTML=movies.map(cardMarkup).join("") || "<p class='muted'>Wkrótce pojawią się filmy.</p>";
+}
+function renderFavorites(){
+ const list=allItems().filter(x=>isFavorite(x.id));
+ document.getElementById("favoritesCatalog").innerHTML=list.map(cardMarkup).join("");
+ document.getElementById("emptyFavorites").classList.toggle("hidden",list.length>0);
+}
+function openStatic(id){openItem(id)}
+async function openItem(id){
+ const item=getItem(id);
+ if(!item)return;
+ showView("player");
+ const area=document.getElementById("playerContent");
+ area.innerHTML=`<h2>${esc(item.title)}</h2><p class="muted">${esc(item.description||"")}</p>`;
+ if(item.source==="database"){
+  const {data,error}=await db.from("episodes").select("*")
+   .eq("production_id",item.id).eq("published",true).order("episode_number");
+  if(error){area.innerHTML+="<p class='status'>Nie udało się pobrać odcinków.</p>";return}
+  if(!data.length){area.innerHTML+="<p class='muted'>Odcinki pojawią się wkrótce.</p>";return}
+  data.forEach(ep=>{
+   const div=document.createElement("div");
+   div.className="episode";
+   div.innerHTML=`<strong>Odcinek ${esc(ep.episode_number)} — ${esc(ep.title)}</strong>
+    <p class="muted">${esc(ep.description||"")}</p>`;
+   if(ep.video_url){
+    const play=document.createElement("button");
+    play.textContent="ODTWÓRZ ODCINEK";
+    play.onclick=()=>{
+     const old=area.querySelector("video");
+     if(old)old.remove();
+     const video=document.createElement("video");
+     video.controls=true;video.playsInline=true;video.src=ep.video_url;
+     div.appendChild(video);
+     video.play().catch(()=>{});
+    };
+    div.appendChild(play);
+   }else{
+    div.innerHTML+="<p class='muted small'>Materiał wideo nie został jeszcze dodany.</p>";
+   }
+   area.appendChild(div);
+  });
+ }else{
+  area.innerHTML+=`<div class="panel"><p class="muted">Odcinki tej historii zostaną tutaj udostępnione.</p></div>`;
+ }
+}
+async function loadPublishedProductions(){
+ const {data,error}=await db.from("productions").select("*")
+  .eq("published",true).order("created_at",{ascending:false});
+ if(error){console.warn("Katalog Supabase:",error.message);return}
+ productions=data.map(x=>({...x,source:"database",type:x.type}));
+ for(const p of productions){
+  if(p.poster_url){
+   const {data:urlData}=await db.storage.from(BUCKET).createSignedUrl(p.poster_url,3600);
+   if(urlData)p.posterDisplay=urlData.signedUrl;
+  }
+ }
+ renderCatalogs();
+ renderFavorites();
 }
 
-function openSeries(id){
-currentShow=shows.find(s=>s.id===id);
-if(!currentShow)return;
-document.getElementById("playerTitle").textContent=currentShow.title;
-showView("player");
-saveProgress();
-}
-
-async function loadFavorites(){
-if(!currentUser){
-favorites=JSON.parse(localStorage.getItem("dramio_favorites")||"[]");
-renderAll();return;
-}
-const {data,error}=await db.from("favorites").select("series_id").eq("user_id",currentUser.id);
-if(error){console.error(error);return}
-favorites=(data||[]).map(x=>x.series_id);
-renderAll();
-}
-
-async function toggleFavorite(id){
-const exists=favorites.includes(id);
-if(!currentUser){
-favorites=exists?favorites.filter(x=>x!==id):[...favorites,id];
-localStorage.setItem("dramio_favorites",JSON.stringify(favorites));
-renderAll();return;
-}
-const message=document.getElementById("authMessage");
-if(exists){
-const {error}=await db.from("favorites").delete().eq("user_id",currentUser.id).eq("series_id",id);
-if(error){message.textContent="Nie udało się usunąć ulubionego.";return}
-}else{
-const {error}=await db.from("favorites").insert({user_id:currentUser.id,series_id:id});
-if(error){message.textContent="Nie udało się zapisać ulubionego.";return}
-}
-await loadFavorites();
-}
-
-function updateProfileUI(){
-document.getElementById("authLoggedOut").classList.toggle("hidden",!!currentUser);
-document.getElementById("authLoggedIn").classList.toggle("hidden",!currentUser);
-if(currentUser)document.getElementById("profileEmail").textContent=currentUser.email||"";
-else document.getElementById("profileEmail").textContent="Nie jesteś zalogowany.";
-updateCoins();
-}
-
+/* LOGOWANIE I PROFIL */
 async function signUp(){
-const email=document.getElementById("authEmail").value.trim();
-const password=document.getElementById("authPassword").value;
-const name=document.getElementById("authName").value.trim()||"Widz DRAMIO";
-const msg=document.getElementById("authMessage");
-if(!email||password.length<6){msg.textContent="Podaj e-mail i hasło o długości co najmniej 6 znaków.";return}
-msg.textContent="Tworzenie konta...";
-const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name}}});
-if(error){msg.textContent="Błąd rejestracji: "+error.message;return}
-if(data.session){
-currentUser=data.user;
-await loadFavorites();
-await loadProfile();
-updateProfileUI();
-msg.textContent="Konto zostało utworzone.";
-}else{
-msg.textContent="Sprawdź pocztę i potwierdź adres e-mail, a następnie zaloguj się.";
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ if(!email||password.length<6){setStatus("authStatus","Podaj e-mail i hasło (minimum 6 znaków).");return}
+ setStatus("authStatus","Tworzenie konta...");
+ const {error}=await db.auth.signUp({
+  email,password,
+  options:{emailRedirectTo:window.location.href.split("#")[0]}
+ });
+ setStatus("authStatus",error?error.message:"Konto utworzone. Jeśli wymagane, potwierdź adres e-mail.");
 }
-}
-
 async function signIn(){
-const email=document.getElementById("authEmail").value.trim();
-const password=document.getElementById("authPassword").value;
-const msg=document.getElementById("authMessage");
-if(!email||!password){msg.textContent="Wpisz e-mail i hasło.";return}
-msg.textContent="Logowanie...";
-const {data,error}=await db.auth.signInWithPassword({email,password});
-if(error){msg.textContent="Błąd logowania: "+error.message;return}
-currentUser=data.user;
-await loadFavorites();
-await loadProfile();
-updateProfileUI();
-msg.textContent="Zalogowano pomyślnie.";
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ setStatus("authStatus","Logowanie...");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){setStatus("authStatus",error.message);return}
+ currentUser=data.user;
+ await afterLogin();
+ setStatus("authStatus","Zalogowano.");
 }
-
 async function signOut(){
-const {error}=await db.auth.signOut();
-if(error){document.getElementById("authMessage").textContent=error.message;return}
-currentUser=null;
-favorites=[];
-localStorage.setItem("dramio_favorites","[]");
-renderAll();
-updateProfileUI();
-document.getElementById("authMessage").textContent="Wylogowano.";
+ await db.auth.signOut();
+ currentUser=null;isAdmin=false;
+ updateProfileUI();
+ showView("home");
 }
-
+async function afterLogin(){
+ if(!currentUser)return;
+ const {data:roleData}=await db.from("user_roles").select("role")
+  .eq("user_id",currentUser.id).maybeSingle();
+ isAdmin=roleData?.role==="admin";
+ document.getElementById("adminOpen").classList.toggle("hidden",!isAdmin);
+ const {data:favData}=await db.from("favorites").select("series_id")
+  .eq("user_id",currentUser.id);
+ if(favData){
+  favorites=[...new Set([...favorites,...favData.map(x=>x.series_id)])];
+  saveFavorites();
+ }
+ updateProfileUI();
+}
+function updateProfileUI(){
+ document.getElementById("profileName").textContent=profileName;
+ document.getElementById("profileCoins").textContent=coins;
+ document.getElementById("walletCoins").textContent=coins;
+ document.getElementById("headerCoins").textContent=coins;
+ document.getElementById("favoriteCount").textContent="Ulubione: "+favorites.length;
+ document.getElementById("profileEmail").textContent=currentUser?currentUser.email:"Nie jesteś zalogowany.";
+ document.getElementById("authPanel").classList.toggle("hidden",!!currentUser);
+ document.getElementById("accountPanel").classList.toggle("hidden",!currentUser);
+ document.getElementById("adminOpen").classList.toggle("hidden",!isAdmin);
+ document.getElementById("profileVipStatus").textContent="STANDARD";
+ document.getElementById("nameInput").value=profileName;
+}
 async function saveProfile(){
-if(!currentUser)return;
-const name=document.getElementById("nameInput").value.trim();
-const msg=document.getElementById("authMessage");
-if(!name){msg.textContent="Wpisz nazwę profilu.";return}
-const {error}=await db.from("profiles").update({username:name}).eq("id",currentUser.id);
-if(error){msg.textContent="Nie udało się zapisać nazwy: "+error.message;return}
-document.getElementById("profileName").textContent=name;
-msg.textContent="Zapisano nazwę profilu.";
-}
-
-async function loadProfile(){
-if(!currentUser)return;
-const {data,error}=await db.from("profiles").select("username").eq("id",currentUser.id).maybeSingle();
-if(error){console.error(error);return}
-const name=data?.username||"Widz DRAMIO";
-document.getElementById("profileName").textContent=name;
-document.getElementById("nameInput").value=name;
-}
-
-async function saveProgress(){
-if(!currentUser||!currentShow)return;
-const {error}=await db.from("watch_progress").upsert({
-user_id:currentUser.id,
-episode_id:currentShow.id+"_episode_1",
-progress_seconds:0,
-completed:false,
-updated_at:new Date().toISOString()
-});
-if(error)console.error("Postęp:",error);
-}
-
-function claimDailyCoins(){
-const today=new Date().toISOString().slice(0,10);
-const msg=document.getElementById("dailyMessage");
-if(localStorage.getItem("dramio_daily_date")===today){msg.textContent="Dzisiejsza nagroda została już odebrana.";return}
-localStorage.setItem("dramio_daily_date",today);
-localStorage.setItem("dramio_coins",getCoins()+25);
-updateCoins();
-msg.textContent="Otrzymujesz 25 demonstracyjnych monet!";
-document.getElementById("dailyButton").disabled=true;
-}
-
-function updateDailyButton(){
-const claimed=localStorage.getItem("dramio_daily_date")===new Date().toISOString().slice(0,10);
-document.getElementById("dailyButton").disabled=claimed;
-document.getElementById("dailyMessage").textContent=claimed?"Dzisiejsza nagroda została już odebrana.":"";
-}
-
-async function restoreSession(){
-const {data,error}=await db.auth.getSession();
-if(error)console.error(error);
-currentUser=data?.session?.user||null;
-if(currentUser){await loadFavorites();await loadProfile()}
-else await loadFavorites();
-updateProfileUI();
-}
-
-db.auth.onAuthStateChange((event,session)=>{
-currentUser=session?.user||null;
-if(event==="SIGNED_IN"||event==="SIGNED_OUT"||event==="TOKEN_REFRESHED"){
-setTimeout(async()=>{
-await loadFavorites();
-if(currentUser)await loadProfile();
-updateProfileUI();
-},0);
-}
-});
-
-updateCoins();
-updateDailyButton();
-renderAll();
-restoreSession();
-
-if("serviceWorker" in navigator){
-window.addEventListener("load",()=>{
-navigator.serviceWorker.register("./sw.js").catch(error=>console.log("Service worker:",error));
-});
-}
-</script>
-</body>
-</html>
+ if(!currentUser)return;
+ const name=document.getElementById("nameInput").value.trim().slice(0,24);
+ if(!name){alert("Wpisz nazwę profilu.");return}
+ const {error}=await db.from("profiles").update({username:name}).eq("id",currentUser.id);
+ if(error){alert("Nie udało się zapisać profilu: "+error.me
