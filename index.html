@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08060c">
+<meta name="description" content="DRAMIO — Historie, które zostają z Tobą.">
+<link rel="manifest" href="./manifest.json">
+<title>DRAMIO — Historie, które zostają z Tobą.</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --gold:#e4bd70;
+ --gold2:#f8df9e;
+ --bg:#08060c;
+ --panel:#17121f;
+ --muted:#a69caf;
+}
+body{
+ margin:0;
+ min-height:100vh;
+ padding-bottom:85px;
+ color:#fff;
+ font-family:Arial,sans-serif;
+ background:
+ radial-gradient(ellipse at 15% 10%,#382044 0%,transparent 40%),
+ radial-gradient(ellipse at 85% 50%,#28152f 0%,transparent 40%),
+ var(--bg);
+}
+header{
+ position:sticky;top:0;z-index:5;
+ display:flex;justify-content:space-between;
+ align-items:center;padding:15px;
+ background:#08060cf2;
+ border-bottom:1px solid #b68d4b55;
+ backdrop-filter:blur(15px);
+}
+.logo{
+ color:var(--gold2);
+ font-family:Georgia,serif;
+ font-size:26px;font-weight:bold;letter-spacing:3px;
+}
+.tagline{font-size:10px;color:#c5b7a3;margin-top:4px}
+.coins{
+ color:var(--gold2);background:#21172a;
+ border:1px solid #b68d4b;border-radius:20px;
+ padding:9px 12px;
+}
+main{max-width:850px;margin:auto;padding:16px}
+.hidden{display:none!important}
+.hero{
+ min-height:390px;border-radius:17px;
+ border:1px solid #b68d4b88;
+ padding:23px;display:flex;align-items:flex-end;
+ background:
+ radial-gradient(circle at 75% 20%,#e0b56c88,transparent 30%),
+ linear-gradient(145deg,#392342,#100b17 65%,#08060c);
+ overflow:hidden;
+}
+.eyebrow{
+ color:var(--gold);font-size:10px;
+ letter-spacing:3px;font-weight:bold;
+}
+h1{
+ font-family:Georgia,serif;
+ color:var(--gold2);font-size:36px;
+ line-height:1.05;
+}
+.hero p{font-size:14px;line-height:1.6;color:#ddd0df}
+.gold-button{
+ border:0;border-radius:7px;
+ background:linear-gradient(110deg,#a97935,#f8df9e,#b88b43);
+ color:#160f08;padding:13px 17px;
+ font-weight:bold;letter-spacing:1px;
+}
+.section-title{
+ font-family:Georgia,serif;
+ color:var(--gold2);font-size:24px;
+ margin:28px 0 7px;
+}
+.subtitle{font-size:13px;color:var(--muted);line-height:1.5}
+.catalog{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;margin-top:17px;
+}
+.card{
+ background:var(--panel);
+ border:1px solid #b68d4b55;
+ border-radius:12px;overflow:hidden;
+}
+.poster{
+ height:190px;display:flex;
+ align-items:center;justify-content:center;
+ text-align:center;padding:15px;
+ font-family:Georgia,serif;
+ font-size:22px;font-weight:bold;
+ letter-spacing:2px;
+ text-shadow:0 3px 12px #000;
+}
+.art1{background:radial-gradient(circle at 50% 20%,#d1a55c99,transparent 35%),linear-gradient(145deg,#392342,#08060c)}
+.art2{background:radial-gradient(circle at 50% 20%,#b14b6577,transparent 35%),linear-gradient(145deg,#421e2c,#100910)}
+.art3{background:radial-gradient(circle at 50% 20%,#41728b77,transparent 35%),linear-gradient(145deg,#132b3b,#080b13)}
+.art4{background:radial-gradient(circle at 50% 20%,#a43a3477,transparent 35%),linear-gradient(145deg,#411b20,#0d090c)}
+.card-info{padding:12px}
+.card-info h3{font-family:Georgia,serif;margin:7px 0}
+.card-info p{font-size:11px;color:#b9adbf;line-height:1.5}
+.genre{font-size:9px;color:var(--gold);letter-spacing:1px}
+.card-actions{display:flex;gap:7px;padding:0 12px 12px}
+.card-actions button{
+ flex:1;border:1px solid #b68d4b88;
+ color:var(--gold2);background:#21172a;
+ border-radius:6px;padding:9px 5px;font-size:11px;
+}
+.panel{
+ background:var(--panel);border:1px solid #b68d4b55;
+ border-radius:13px;padding:17px;margin-top:15px;
+}
+input{
+ width:100%;padding:13px;margin:10px 0;
+ background:#0d0a12;color:white;
+ border:1px solid #8d704a;border-radius:7px;
+}
+.empty{
+ padding:25px;text-align:center;
+ color:var(--muted);border:1px dashed #8d704a;
+ border-radius:10px;margin-top:15px;
+}
+.video-box{
+ aspect-ratio:16/9;background:#030205;
+ border:1px solid #b68d4b88;border-radius:12px;
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;padding:15px;
+}
+.video-box h2{color:var(--gold2);font-family:Georgia,serif}
+.video-box p{font-size:12px;color:#b9adbf}
+nav{
+ position:fixed;bottom:0;left:0;width:100%;
+ display:flex;justify-content:space-around;
+ background:#0c0912f5;
+ border-top:1px solid #b68d4b66;
+ padding:10px 2px calc(10px + env(safe-area-inset-bottom));
+ z-index:10;
+}
+nav button{
+ flex:1;background:none;border:0;
+ color:#a99eae;font-size:9px;
+ display:flex;flex-direction:column;
+ align-items:center;gap:5px;
+}
+nav button span{font-size:21px}
+nav button.active{color:var(--gold2)}
+footer{text-align:center;color:#81768b;font-size:11px;padding:30px}
+@media(max-width:380px){
+ .poster{height:150px;font-size:18px}
+ h1{font-size:30px}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div>
+  <div class="logo">♛ DRAMIO</div>
+  <div class="tagline">Historie, które zostają z Tobą.</div>
+ </div>
+ <button class="coins" onclick="showPage('wallet')">🪙 <span id="coins">250</span></button>
+</header>
+
+<main>
+<section id="home">
+ <div class="hero">
+  <div>
+   <div class="eyebrow">ORYGINALNA HISTORIA DRAMIO</div>
+   <h1>THE HIDDEN BILLIONAIRE</h1>
+   <p>Wszyscy widzą w nim zwykłego człowieka. Nikt nie podejrzewa, kim naprawdę jest.</p>
+   <button class="gold-button" onclick="openSeries('billionaire')">▶ ODKRYJ HISTORIĘ</button>
+  </div>
+ </div>
+ <h2 class="section-title">Odkryj DRAMIO</h2>
+ <p class="subtitle">Historie, od których trudno się oderwać.</p>
+ <div class="catalog" id="homeCatalog"></div>
+</section>
+
+<section id="serials" class="hidden">
+ <h2 class="section-title">Seriale</h2>
+ <p class="subtitle">Wybierz swoją kolejną historię.</p>
+ <div class="catalog" id="serialCatalog"></div>
+</section>
+
+<section id="movies" class="hidden">
+ <h2 class="section-title">Filmy</h2>
+ <div class="empty">Filmy DRAMIO pojawią się tutaj.</div>
+</section>
+
+<section id="favorites" class="hidden">
+ <h2 class="section-title">Ulubione</h2>
+ <div class="catalog" id="favoriteCatalog"></div>
+ <div class="empty hidden" id="favoriteEmpty">Nie masz jeszcze ulubionych historii.</div>
+</section>
+
+<section id="player" class="hidden">
+ <button class="gold-button" onclick="showPage('serials')">← POWRÓT</button>
+ <h2 class="section-title" id="playerTitle"></h2>
+ <div class="video-box">
+  <div>
+   <div style="font-size:40px;color:var(--gold2)">♛</div>
+   <h2>DRAMIO ORIGINAL</h2>
+   <p id="videoMessage">Tutaj będzie odtwarzany odcinek.</p>
+   <p>Materiał wideo nie został jeszcze dodany.</p>
+  </div>
+ </div>
+ <div class="panel">
+  <h3 id="episodeTitle" style="color:var(--gold2)"></h3>
+  <p id="episodeDescription" class="subtitle"></p>
+  <button class="gold-button" onclick="nextEpisode()">NASTĘPNY ODCINEK →</button>
+ </div>
+</section>
+
+<section id="profile" class="hidden">
+ <h2 class="section-title">Mój profil</h2>
+ <div class="panel">
+  <div style="font-size:28px;color:var(--gold2)">♙ <span id="profileName">Widz DRAMIO</span></div>
+  <p class="subtitle">Konto demonstracyjne na tym urządzeniu.</p>
+  <input id="nameInput" maxlength="24" placeholder="Twoja nazwa">
+  <button class="gold-button" onclick="saveName()">ZAPISZ NAZWĘ</button>
+  <p id="profileMessage" class="subtitle"></p>
+ </div>
+ <div class="panel">
+  <h3 style="color:var(--gold2)">DRAMIO VIP</h3>
+  <p class="subtitle">Członkostwo VIP będzie dostępne po wdrożeniu systemu kont i płatności.</p>
+ </div>
+</section>
+
+<section id="wallet" class="hidden">
+ <h2 class="section-title">Portfel DRAMIO</h2>
+ <div class="panel" style="text-align:center">
+  <p class="subtitle">TWOJE MONETY</p>
+  <div style="font-size:42px;color:var(--gold2)">🪙 <span id="walletCoins">250</span></div>
+  <p class="subtitle">Monety demonstracyjne.</p>
+  <button class="gold-button" onclick="dailyReward()" id="dailyButton">ODBIEZ 25 MONET</button>
+  <p id="walletMessage" class="subtitle"></p>
+ </div>
+ <p class="subtitle">Monety nie mają wartości pieniężnej. Prawdziwy portfel będzie wymagał kont użytkowników i serwera.</p>
+</section>
+
+<footer>DRAMIO © 2026<br>Historie, które zostają z Tobą.</footer>
+</main>
+
+<nav>
+ <button data-page="home" class="active" onclick="showPage('home')"><span>⌂</span>Główna</button>
+ <button data-page="serials" onclick="showPage('serials')"><span>▣</span>Seriale</button>
+ <button data-page="movies" onclick="showPage('movies')"><span>▶</span>Filmy</button>
+ <button data-page="favorites" onclick="showPage('favorites')"><span>♡</span>Ulubione</button>
+ <button data-page="profile" onclick="showPage('profile')"><span>♙</span>Profil</button>
+</nav>
+
+<script>
+const shows=[
+ {id:"billionaire",title:"The Hidden Billionaire",poster:"THE HIDDEN BILLIONAIRE",art:"art1",genre:"DRAMAT • TAJEMNICA",desc:"Edward ukrywa swoją prawdziwą tożsamość.",episodes:[
+  ["Człowiek, którego nie docenili","Edward poznaje Amelię. Jej rodzina nie wie, kim naprawdę jest."],
+  ["Zaproszenie","Amelia zaprasza Edwarda na rodzinną kolację."],
+  ["Rodzinne sekrety","Robert zaczyna interesować się przeszłością Edwarda."]
+ ]},
+ {id:"storm",title:"Po burzy",poster:"PO BURZY",art:"art2",genre:"ROMANS • DRAMAT",desc:"Czasem największa miłość rodzi się po trudnych chwilach.",episodes:[
+  ["Pierwsze spotkanie","Dwoje nieznajomych spotyka się w nieoczekiwanych okolicznościach."]
+ ]},
+ {id:"secret",title:"Ostatni sekret",poster:"OSTATNI SEKRET",art:"art3",genre:"THRILLER",desc:"Każda rodzina skrywa tajemnicę.",episodes:[
+  ["Zamknięte drzwi","Tajemnicza wiadomość zmienia wszystko."]
+ ]},
+ {id:"revenge",title:"Zemsta ma imię",poster:"ZEMSTA MA IMIĘ",art:"art4",genre:"DRAMAT • THRILLER",desc:"Kiedy prawda wychodzi na jaw, nikt nie pozostaje bez winy.",episodes:[
+  ["Powrót","Po latach wraca ktoś, kogo nikt się nie spodziewał."]
+ ]}
+];
+
+function read(key,fallback){
+ try{
+  const v=localStorage.getItem(key);
+  return v===null?fallback:JSON.parse(v);
+ }catch(e){return fallback}
+}
+function write(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value))}
+ catch(e){}
+}
+let favorites=read("dramio_favorites",[]);
+let coins=Number(read("dramio_coins",250));
+let username=read("dramio_name","Widz DRAMIO");
+let activeShow=null;
+let episodeIndex=0;
+
+function showPage(page){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+ if(page==="favorites")renderFavorites();
+ if(page==="profile")renderProfile();
+ if(page==="wallet")updateCoins();
+ window.scrollTo(0,0);
+}
+
+function makeCard(show){
+ const isFav=favorites.includes(show.id);
+ return `<article class="card">
+  <div class="poster ${show.art}">${show.poster}</div>
+  <div class="card-info">
+   <div class="genre">${show.genre}</div>
+   <h3>${show.title}</h3>
+   <p>${show.desc}</p>
+  </div>
+  <div class="card-actions">
+   <button onclick="openSeries('${show.id}')">OGLĄDAJ</button>
+   <button onclick="toggleFavorite('${show.id}')">${isFav?"♥ ZAPISANO":"♡ ULUBIONE"}</button>
+  </div>
+ </article>`;
+}
+
+function renderCatalog(){
+ document.getElementById("homeCatalog").innerHTML=shows.map(makeCard).join("");
+ document.getElementById("serialCatalog").innerHTML=shows.map(makeCard).join("");
+}
+function toggleFavorite(id){
+ favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+ write("dramio_favorites",favorites);
+ renderCatalog();renderFavorites();
+}
+function renderFavorites(){
+ const list=shows.filter(s=>favorites.includes(s.id));
+ document.getElementById("favoriteCatalog").innerHTML=list.map(makeCard).join("");
+ document.getElementById("favoriteEmpty").classList.toggle("hidden",list.length>0);
+}
+function openSeries(id){
+ activeShow=shows.find(s=>s.id===id);
+ if(!activeShow)return;
+ episodeIndex=0;
+ document.getElementById("playerTitle").textContent=activeShow.title;
+ showEpisode();
+ showPage("player");
+}
+function showEpisode(){
+ const ep=activeShow.episodes[episodeIndex];
+ document.getElementById("episodeTitle").textContent="Odcinek "+(episodeIndex+1)+" — "+ep[0];
+ document.getElementById("episodeDescription").textContent=ep[1];
+ document.getElementById("videoMessage").textContent="Odcinek "+(episodeIndex+1)+" — "+ep[0];
+}
+function nextEpisode(){
+ if(episodeIndex<activeShow.episodes.length-1){
+  episodeIndex++;
+  showEpisode();
+ }else{
+  alert("To ostatni dostępny odcinek demonstracyjny.");
+ }
+}
+function updateCoins(){
+ document.getElementById("coins").textContent=coins;
+ document.getElementById("walletCoins").textContent=coins;
+ write("dramio_coins",coins);
+}
+function dailyReward(){
+ const today=new Date().toLocaleDateString("sv-SE");
+ if(read("dramio_daily","")===today){
+  document.getElementById("walletMessage").textContent="Dzisiejsza nagroda została już odebrana.";
+  return;
+ }
+ coins+=25;
+ write("dramio_daily",today);
+ updateCoins();
+ document.getElementById("walletMessage").textContent="Otrzymujesz 25 monet demonstracyjnych!";
+ document.getElementById("dailyButton").disabled=true;
+}
+function renderProfile(){
+ document.getElementById("profileName").textContent=username;
+ document.getElementById("nameInput").value=username==="Widz DRAMIO"?"":username;
+}
+function saveName(){
+ const value=document.getElementById("nameInput").value.trim();
+ if(!value){
+  document.getElementById("profileMessage").textContent="Wpisz nazwę.";
+  return;
+ }
+ username=value;
+ write("dramio_name",username);
+ renderProfile();
+ document.getElementById("profileMessage").textContent="Nazwa została zapisana.";
+}
+function registerServiceWorker(){
+ if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./sw.js").catch(error=>{
+   console.log("Nie udało się uruchomić trybu offline.",error);
+  });
+ }
+}
+renderCatalog();
+renderProfile();
+updateCoins();
+registerServiceWorker();
+</script>
+</body>
+</html>
