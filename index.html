@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -106,7 +107,19 @@ video{width:100%;border-radius:10px;background:#000;margin-top:12px}
 .admin-item{padding:12px;background:#211a2b;border-radius:10px;margin:9px 0}
 .admin-item button{margin:4px 3px 0 0;padding:8px 10px;font-size:12px}
 .small{font-size:11px}
-@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{min-height:390px}}
+.continue-item{
+ background:var(--panel);border:1px solid var(--border);
+ padding:13px;border-radius:11px;margin:9px 0
+}
+.progress-track{
+ height:5px;background:#382d40;border-radius:5px;
+ overflow:hidden;margin:9px 0
+}
+.progress-fill{height:100%;background:var(--gold);width:0}
+@media(min-width:650px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hero{min-height:390px}
+}
 </style>
 </head>
 
@@ -120,6 +133,7 @@ video{width:100%;border-radius:10px;background:#000;margin-top:12px}
 </header>
 
 <main>
+
 <section id="home" class="view active">
  <div class="hero">
   <div class="eyebrow">ORYGINALNA HISTORIA DRAMIO</div>
@@ -127,6 +141,12 @@ video{width:100%;border-radius:10px;background:#000;margin-top:12px}
   <p>Wszyscy widzą w nim zwykłego człowieka. Nikt nie podejrzewa, kim naprawdę jest.</p>
   <div><button onclick="openStatic('hidden')">ODKRYJ HISTORIĘ</button></div>
  </div>
+
+ <section id="continueSection" class="hidden">
+  <h2>Kontynuuj oglądanie</h2>
+  <div id="continueList"></div>
+ </section>
+
  <div class="section-head"><h2>Odkryj DRAMIO</h2></div>
  <p class="muted">Historie, od których trudno się oderwać.</p>
  <div id="homeCatalog" class="grid"></div>
@@ -266,12 +286,13 @@ video{width:100%;border-radius:10px;background:#000;margin-top:12px}
   <textarea id="episodeDescription" placeholder="Opis odcinka"></textarea>
   <label>Adres filmu (MP4 lub obsługiwany adres wideo)</label>
   <input id="episodeUrl" type="url" placeholder="https://...">
-  <p class="muted small">Plik wideo musi być wcześniej umieszczony w zewnętrznej usłudze hostingu wideo. To pole nie przesyła filmu do Supabase.</p>
+  <p class="muted small">Film musi być wcześniej umieszczony w usłudze hostingu wideo. To pole nie przesyła filmu do Supabase.</p>
   <button onclick="createEpisode()">DODAJ ODCINEK</button>
   <button class="secondary" onclick="closeEpisodePanel()">ZAMKNIJ</button>
   <p id="episodeStatus" class="status"></p>
  </div>
 </section>
+
 </main>
 
 <nav>
@@ -297,6 +318,7 @@ const staticShows = [
  {id:"ostatni",title:"Ostatni sekret",type:"series",category:"THRILLER",description:"Prawda potrafi zmienić wszystko."},
  {id:"zemsta",title:"Zemsta ma imię",type:"series",category:"DRAMAT • THRILLER",description:"Każda tajemnica ma swoją cenę."}
 ];
+
 let productions = [];
 let currentUser = null;
 let isAdmin = false;
@@ -310,51 +332,84 @@ function esc(value){
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
+
 function setStatus(id,message){
  const el=document.getElementById(id);
- if(el) el.textContent=message;
+ if(el)el.textContent=message;
 }
+
 function allItems(){return [...staticShows,...productions]}
-function getItem(id){return allItems().find(x=>x.id===id)}
+function getItem(id){return allItems().find(x=>String(x.id)===String(id))}
+
 function showView(name){
  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
  const view=document.getElementById(name);
  if(view)view.classList.add("active");
- document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+
+ document.querySelectorAll("nav button").forEach(b=>
+  b.classList.toggle("active",b.dataset.view===name)
+ );
+
  if(name==="favorites")renderFavorites();
  if(name==="admin")loadAdminProductions();
  if(name==="profile")updateProfileUI();
+ if(name==="home" && currentUser)loadContinueWatching();
+
  window.scrollTo(0,0);
 }
+
 function saveCoins(){
  localStorage.setItem("dramio_coins",String(coins));
  ["headerCoins","profileCoins","walletCoins"].forEach(id=>{
-  const el=document.getElementById(id);if(el)el.textContent=coins;
+  const el=document.getElementById(id);
+  if(el)el.textContent=coins;
  });
 }
+
 function saveFavorites(){
  localStorage.setItem("dramio_favorites",JSON.stringify(favorites));
  document.getElementById("favoriteCount").textContent="Ulubione: "+favorites.length;
 }
-function isFavorite(id){return favorites.includes(id)}
+
+function isFavorite(id){return favorites.includes(String(id))}
+
 function toggleFavorite(id){
+ id=String(id);
+
  if(isFavorite(id))favorites=favorites.filter(x=>x!==id);
  else favorites.push(id);
+
  saveFavorites();
+
  if(currentUser){
   if(isFavorite(id)){
-   db.from("favorites").upsert({user_id:currentUser.id,series_id:String(id)}).then(()=>{});
+   db.from("favorites").upsert({
+    user_id:currentUser.id,
+    series_id:id
+   }).then(({error})=>{
+    if(error)console.warn("Ulubione:",error.message);
+   });
   }else{
-   db.from("favorites").delete().eq("user_id",currentUser.id).eq("series_id",String(id)).then(()=>{});
+   db.from("favorites").delete()
+    .eq("user_id",currentUser.id)
+    .eq("series_id",id)
+    .then(({error})=>{
+     if(error)console.warn("Ulubione:",error.message);
+    });
   }
  }
+
  renderCatalogs();
  renderFavorites();
 }
+
 function posterMarkup(item){
- if(item.posterDisplay)return `<img class="poster" src="${esc(item.posterDisplay)}" alt="">`;
+ if(item.posterDisplay){
+  return `<img class="poster" src="${esc(item.posterDisplay)}" alt="">`;
+ }
  return `<div class="poster"></div>`;
 }
+
 function cardMarkup(item){
  return `<article class="card">
   ${posterMarkup(item)}
@@ -369,346 +424,720 @@ function cardMarkup(item){
   </div>
  </article>`;
 }
+
 function renderCatalogs(){
  const series=allItems().filter(x=>x.type==="series");
  const movies=allItems().filter(x=>x.type==="movie");
- document.getElementById("homeCatalog").innerHTML=series.slice(0,4).map(cardMarkup).join("");
- document.getElementById("seriesCatalog").innerHTML=series.map(cardMarkup).join("") || "<p class='muted'>Brak seriali.</p>";
- document.getElementById("movieCatalog").innerHTML=movies.map(cardMarkup).join("") || "<p class='muted'>Wkrótce pojawią się filmy.</p>";
+
+ document.getElementById("homeCatalog").innerHTML=
+  series.slice(0,4).map(cardMarkup).join("");
+
+ document.getElementById("seriesCatalog").innerHTML=
+  series.map(cardMarkup).join("") || "<p class='muted'>Brak seriali.</p>";
+
+ document.getElementById("movieCatalog").innerHTML=
+  movies.map(cardMarkup).join("") || "<p class='muted'>Wkrótce pojawią się filmy.</p>";
 }
+
 function renderFavorites(){
  const list=allItems().filter(x=>isFavorite(x.id));
- document.getElementById("favoritesCatalog").innerHTML=list.map(cardMarkup).join("");
- document.getElementById("emptyFavorites").classList.toggle("hidden",list.length>0);
+
+ document.getElementById("favoritesCatalog").innerHTML=
+  list.map(cardMarkup).join("");
+
+ document.getElementById("emptyFavorites")
+  .classList.toggle("hidden",list.length>0);
 }
+
 function openStatic(id){openItem(id)}
+
+/* ZAPIS POSTĘPU OGLĄDANIA */
+async function saveWatchProgress(episodeId,seconds,completed=false){
+ if(!currentUser)return;
+
+ const safeSeconds=Math.max(0,Math.floor(seconds||0));
+
+ const {error}=await db.from("watch_progress").upsert({
+  user_id:currentUser.id,
+  episode_id:episodeId,
+  progress_seconds:safeSeconds,
+  completed:completed,
+  updated_at:new Date().toISOString()
+ },{onConflict:"user_id,episode_id"});
+
+ if(error){
+  console.warn("Nie udało się zapisać postępu:",error.message);
+ }
+
+ return !error;
+}
+
+/* KONTYNUUJ OGLĄDANIE */
+async function loadContinueWatching(){
+ const section=document.getElementById("continueSection");
+ const list=document.getElementById("continueList");
+
+ if(!currentUser){
+  section.classList.add("hidden");
+  list.innerHTML="";
+  return;
+ }
+
+ const {data:progress,error}=await db.from("watch_progress")
+  .select("episode_id,progress_seconds,completed,updated_at")
+  .eq("user_id",currentUser.id)
+  .eq("completed",false)
+  .gt("progress_seconds",5)
+  .order("updated_at",{ascending:false})
+  .limit(10);
+
+ if(error || !progress || !progress.length){
+  section.classList.add("hidden");
+  list.innerHTML="";
+  return;
+ }
+
+ const episodeIds=progress.map(x=>x.episode_id);
+
+ const {data:episodes,error:episodeError}=await db.from("episodes")
+  .select("id,title,episode_number,production_id")
+  .in("id",episodeIds)
+  .eq("published",true);
+
+ if(episodeError || !episodes || !episodes.length){
+  section.classList.add("hidden");
+  return;
+ }
+
+ const productionIds=[...new Set(episodes.map(x=>x.production_id))];
+
+ const {data:items,error:itemError}=await db.from("productions")
+  .select("id,title")
+  .in("id",productionIds)
+  .eq("published",true);
+
+ if(itemError || !items){
+  section.classList.add("hidden");
+  return;
+ }
+
+ const episodeMap={};
+ episodes.forEach(ep=>episodeMap[ep.id]=ep);
+
+ const itemMap={};
+ items.forEach(item=>itemMap[item.id]=item);
+
+ const rows=progress.filter(row=>{
+  return episodeMap[row.episode_id] &&
+   itemMap[episodeMap[row.episode_id].production_id];
+ });
+
+ if(!rows.length){
+  section.classList.add("hidden");
+  return;
+ }
+
+ list.innerHTML=rows.map(row=>{
+  const ep=episodeMap[row.episode_id];
+  const production=itemMap[ep.production_id];
+  const seconds=Number(row.progress_seconds)||0;
+  const minutes=Math.floor(seconds/60);
+  const remaining=String(Math.floor(seconds%60)).padStart(2,"0");
+
+  return `<div class="continue-item">
+   <strong>${esc(production.title)}</strong>
+   <p class="muted small">Odcinek ${esc(ep.episode_number)} — ${esc(ep.title)}</p>
+   <p class="gold small">Ostatnio oglądano: ${minutes}:${remaining}</p>
+   <button onclick="openItem('${esc(production.id)}')">KONTYNUUJ</button>
+  </div>`;
+ }).join("");
+
+ section.classList.remove("hidden");
+}
+
+/* ODTWARZACZ I LISTA ODCINKÓW */
 async function openItem(id){
  const item=getItem(id);
  if(!item)return;
+
  showView("player");
+
  const area=document.getElementById("playerContent");
- area.innerHTML=`<h2>${esc(item.title)}</h2><p class="muted">${esc(item.description||"")}</p>`;
- if(item.source==="database"){
-  const {data,error}=await db.from("episodes").select("*")
-   .eq("production_id",item.id).eq("published",true).order("episode_number");
-  if(error){area.innerHTML+="<p class='status'>Nie udało się pobrać odcinków.</p>";return}
-  if(!data.length){area.innerHTML+="<p class='muted'>Odcinki pojawią się wkrótce.</p>";return}
-  data.forEach(ep=>{
-   const div=document.createElement("div");
-   div.className="episode";
-   div.innerHTML=`<strong>Odcinek ${esc(ep.episode_number)} — ${esc(ep.title)}</strong>
-    <p class="muted">${esc(ep.description||"")}</p>`;
-   if(ep.video_url){
-    const play=document.createElement("button");
-    play.textContent="ODTWÓRZ ODCINEK";
-    play.onclick=()=>{
-     const old=area.querySelector("video");
-     if(old)old.remove();
-     const video=document.createElement("video");
-     video.controls=true;video.playsInline=true;video.src=ep.video_url;
-     div.appendChild(video);
-     video.play().catch(()=>{});
-    };
-    div.appendChild(play);
-   }else{
-    div.innerHTML+="<p class='muted small'>Materiał wideo nie został jeszcze dodany.</p>";
-   }
-   area.appendChild(div);
-  });
- }else{
-  area.innerHTML+=`<div class="panel"><p class="muted">Odcinki tej historii zostaną tutaj udostępnione.</p></div>`;
+ area.innerHTML=`<h2>${esc(item.title)}</h2>
+ <p class="muted">${esc(item.description||"")}</p>`;
+
+ if(item.source!=="database"){
+  area.innerHTML+=`<div class="panel">
+   <p class="muted">Odcinki tej historii zostaną tutaj udostępnione.</p>
+  </div>`;
+  return;
  }
+
+ const {data:episodes,error}=await db.from("episodes")
+  .select("*")
+  .eq("production_id",item.id)
+  .eq("published",true)
+  .order("episode_number");
+
+ if(error){
+  area.innerHTML+="<p class='status'>Nie udało się pobrać odcinków.</p>";
+  return;
+ }
+
+ if(!episodes || !episodes.length){
+  area.innerHTML+="<p class='muted'>Odcinki pojawią się wkrótce.</p>";
+  return;
+ }
+
+ let progressMap={};
+
+ if(currentUser){
+  const ids=episodes.map(ep=>ep.id);
+
+  const {data:progress,error:progressError}=await db.from("watch_progress")
+   .select("episode_id,progress_seconds,completed")
+   .eq("user_id",currentUser.id)
+   .in("episode_id",ids);
+
+  if(!progressError && progress){
+   progress.forEach(row=>progressMap[row.episode_id]=row);
+  }
+ }
+
+ const playerArea=document.createElement("div");
+ playerArea.className="panel";
+ playerArea.id="dramioVideoPlayer";
+ area.appendChild(playerArea);
+
+ const listTitle=document.createElement("h3");
+ listTitle.textContent="Lista odcinków";
+ area.appendChild(listTitle);
+
+ function playEpisode(index,startAt=0){
+  const ep=episodes[index];
+  if(!ep || !ep.video_url)return;
+
+  playerArea.innerHTML="";
+
+  const heading=document.createElement("h3");
+  heading.textContent="Odcinek "+ep.episode_number+" — "+ep.title;
+  playerArea.appendChild(heading);
+
+  const video=document.createElement("video");
+  video.controls=true;
+  video.playsInline=true;
+  video.preload="metadata";
+  video.src=ep.video_url;
+  playerArea.appendChild(video);
+
+  const info=document.createElement("p");
+  info.className="status";
+  info.textContent=currentUser
+   ?"Postęp oglądania będzie zapisywany automatycznie."
+   :"Zaloguj się, aby zapisywać postęp oglądania.";
+  playerArea.appendChild(info);
+
+  let lastSaved=0;
+  let restored=false;
+  let endedAlready=false;
+
+  video.addEventListener("loadedmetadata",()=>{
+   if(startAt>0 && !restored){
+    video.currentTime=Math.min(startAt,Math.max(0,video.duration-1));
+   }
+   restored=true;
+  });
+
+  video.addEventListener("timeupdate",()=>{
+   if(currentUser && video.currentTime-lastSaved>=5){
+    lastSaved=video.currentTime;
+    saveWatchProgress(ep.id,video.currentTime,false);
+   }
+  });
+
+  video.addEventListener("pause",()=>{
+   if(currentUser && !video.ended && video.currentTime>0){
+    lastSaved=video.currentTime;
+    saveWatchProgress(ep.id,video.currentTime,false);
+   }
+  });
+
+  video.addEventListener("ended",async()=>{
+   if(endedAlready)return;
+   endedAlready=true;
+
+   await saveWatchProgress(ep.id,video.duration,true);
+
+   if(index+1<episodes.length){
+    const next=episodes[index+1];
+
+    if(next.video_url){
+     info.textContent="Koniec odcinka. Uruchamiam następny...";
+     setTimeout(()=>playEpisode(index+1,0),1200);
+    }else{
+     info.textContent="Koniec odcinka. Następny odcinek nie ma jeszcze filmu.";
+    }
+   }else{
+    info.textContent="To już ostatni dostępny odcinek. Dziękujemy za oglądanie!";
+   }
+
+   loadContinueWatching();
+  });
+
+  video.play().catch(()=>{
+   info.textContent="Naciśnij przycisk odtwarzania na filmie.";
+  });
+
+  playerArea.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+
+ episodes.forEach((ep,index)=>{
+  const div=document.createElement("div");
+  div.className="episode";
+
+  const heading=document.createElement("strong");
+  heading.textContent="Odcinek "+ep.episode_number+" — "+ep.title;
+  div.appendChild(heading);
+
+  const description=document.createElement("p");
+  description.className="muted";
+  description.textContent=ep.description||"";
+  div.appendChild(description);
+
+  const saved=progressMap[ep.id];
+  const hasProgress=saved && saved.progress_seconds>5 && !saved.completed;
+
+  if(ep.video_url){
+   const play=document.createElement("button");
+
+   if(hasProgress){
+    const mins=Math.floor(saved.progress_seconds/60);
+    const secs=Math.floor(saved.progress_seconds%60);
+    play.textContent="WZNÓW OD "+mins+":"+String(secs).padStart(2,"0");
+   }else{
+    play.textContent="ODTWÓRZ ODCINEK";
+   }
+
+   play.onclick=()=>{
+    playEpisode(index,hasProgress?saved.progress_seconds:0);
+   };
+
+   div.appendChild(play);
+
+   if(saved && saved.completed){
+    const done=document.createElement("p");
+    done.className="small gold";
+    done.textContent="✓ Odcinek obejrzany";
+    div.appendChild(done);
+   }
+  }else{
+   const missing=document.createElement("p");
+   missing.className="muted small";
+   missing.textContent="Materiał wideo nie został jeszcze dodany.";
+   div.appendChild(missing);
+  }
+
+  area.appendChild(div);
+ });
 }
+
+/* POBIERANIE OPUBLIKOWANYCH PRODUKCJI */
 async function loadPublishedProductions(){
- const {data,error}=await db.from("productions").select("*")
-  .eq("published",true).order("created_at",{ascending:false});
- if(error){console.warn("Katalog Supabase:",error.message);return}
+ const {data,error}=await db.from("productions")
+  .select("*")
+  .eq("published",true)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  console.warn("Katalog Supabase:",error.message);
+  return;
+ }
+
  productions=data.map(x=>({...x,source:"database",type:x.type}));
+
  for(const p of productions){
   if(p.poster_url){
-   const {data:urlData}=await db.storage.from(BUCKET).createSignedUrl(p.poster_url,3600);
+   const {data:urlData}=await db.storage.from(BUCKET)
+    .createSignedUrl(p.poster_url,3600);
+
    if(urlData)p.posterDisplay=urlData.signedUrl;
   }
  }
+
  renderCatalogs();
  renderFavorites();
 }
 
-/* LOGOWANIE I PROFIL */
+/* LOGOWANIE I REJESTRACJA */
 async function signUp(){
  const email=document.getElementById("authEmail").value.trim();
  const password=document.getElementById("authPassword").value;
- if(!email||password.length<6){setStatus("authStatus","Podaj e-mail i hasło (minimum 6 znaków).");return}
+
+ if(!email || password.length<6){
+  setStatus("authStatus","Podaj e-mail i hasło (minimum 6 znaków).");
+  return;
+ }
+
  setStatus("authStatus","Tworzenie konta...");
+
  const {error}=await db.auth.signUp({
-  email,password,
+  email,
+  password,
   options:{emailRedirectTo:window.location.href.split("#")[0]}
  });
- setStatus("authStatus",error?error.message:"Konto utworzone. Jeśli wymagane, potwierdź adres e-mail.");
+
+ setStatus("authStatus",error
+  ?error.message
+  :"Konto utworzone. Jeśli wymagane, potwierdź adres e-mail.");
 }
+
 async function signIn(){
  const email=document.getElementById("authEmail").value.trim();
  const password=document.getElementById("authPassword").value;
+
  setStatus("authStatus","Logowanie...");
+
  const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){setStatus("authStatus",error.message);return}
+
+ if(error){
+  setStatus("authStatus",error.message);
+  return;
+ }
+
  currentUser=data.user;
  await afterLogin();
  setStatus("authStatus","Zalogowano.");
 }
+
 async function signOut(){
  await db.auth.signOut();
- currentUser=null;isAdmin=false;
+ currentUser=null;
+ isAdmin=false;
  updateProfileUI();
+ await loadContinueWatching();
  showView("home");
 }
+
+/* DANE UŻYTKOWNIKA */
 async function afterLogin(){
  if(!currentUser)return;
- const {data:roleData}=await db.from("user_roles").select("role")
-  .eq("user_id",currentUser.id).maybeSingle();
+
+ const {data:roleData}=await db.from("user_roles")
+  .select("role")
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
  isAdmin=roleData?.role==="admin";
- document.getElementById("adminOpen").classList.toggle("hidden",!isAdmin);
- const {data:favData}=await db.from("favorites").select("series_id")
+
+ document.getElementById("adminOpen")
+  .classList.toggle("hidden",!isAdmin);
+
+ const {data:favData}=await db.from("favorites")
+  .select("series_id")
   .eq("user_id",currentUser.id);
+
  if(favData){
-  favorites=[...new Set([...favorites,...favData.map(x=>x.series_id)])];
+  favorites=[...new Set([
+   ...favorites,
+   ...favData.map(x=>String(x.series_id))
+  ])];
   saveFavorites();
  }
+
  updateProfileUI();
+ await loadContinueWatching();
 }
+
 function updateProfileUI(){
  document.getElementById("profileName").textContent=profileName;
  document.getElementById("profileCoins").textContent=coins;
  document.getElementById("walletCoins").textContent=coins;
  document.getElementById("headerCoins").textContent=coins;
  document.getElementById("favoriteCount").textContent="Ulubione: "+favorites.length;
- document.getElementById("profileEmail").textContent=currentUser?currentUser.email:"Nie jesteś zalogowany.";
- document.getElementById("authPanel").classList.toggle("hidden",!!currentUser);
- document.getElementById("accountPanel").classList.toggle("hidden",!currentUser);
- document.getElementById("adminOpen").classList.toggle("hidden",!isAdmin);
+
+ document.getElementById("profileEmail").textContent=
+  currentUser?currentUser.email:"Nie jesteś zalogowany.";
+
+ document.getElementById("authPanel")
+  .classList.toggle("hidden",!!currentUser);
+
+ document.getElementById("accountPanel")
+  .classList.toggle("hidden",!currentUser);
+
+ document.getElementById("adminOpen")
+  .classList.toggle("hidden",!isAdmin);
+
  document.getElementById("profileVipStatus").textContent="STANDARD";
  document.getElementById("nameInput").value=profileName;
 }
+
 async function saveProfile(){
  if(!currentUser)return;
+
  const name=document.getElementById("nameInput").value.trim().slice(0,24);
- if(!name){alert("Wpisz nazwę profilu.");return}
- const {error}=await db.from("profiles").update({username:name}).eq("id",currentUser.id);
- 
-  if(error){
-    alert("Nie udało się zapisać profilu: "+error.message);
-    return;
-  }
-  profileName=name;
-  localStorage.setItem("dramio_name",name);
-  updateProfileUI();
-  alert("Profil został zapisany.");
+
+ if(!name){
+  alert("Wpisz nazwę profilu.");
+  return;
+ }
+
+ const {error}=await db.from("profiles")
+  .update({username:name})
+  .eq("id",currentUser.id);
+
+ if(error){
+  alert("Nie udało się zapisać profilu: "+error.message);
+  return;
+ }
+
+ profileName=name;
+ localStorage.setItem("dramio_name",name);
+ updateProfileUI();
+ alert("Profil został zapisany.");
+}
+
+/* PORTFEL DEMONSTRACYJNY */
+function claimDailyCoins(){
+ const today=new Date().toISOString().slice(0,10);
+ const previous=localStorage.getItem("dramio_daily_reward");
+
+ if(previous===today){
+  setStatus("dailyStatus","Dzisiejsza nagroda została już odebrana.");
+  return;
+ }
+
+ coins+=25;
+ localStorage.setItem("dramio_daily_reward",today);
+ saveCoins();
+ setStatus("dailyStatus","Otrzymujesz 25 monet demonstracyjnych!");
 }
 
 /* PANEL ADMINISTRATORA */
 async function loadAdminProductions(){
-  if(!currentUser || !isAdmin){
-    document.getElementById("adminProductions").textContent="Brak dostępu.";
-    return;
-  }
+ if(!currentUser || !isAdmin){
+  document.getElementById("adminProductions").textContent="Brak dostępu.";
+  return;
+ }
 
-  const area=document.getElementById("adminProductions");
-  area.textContent="Ładowanie produkcji...";
+ const area=document.getElementById("adminProductions");
+ area.textContent="Ładowanie produkcji...";
 
-  const {data,error}=await db.from("productions")
-    .select("*").order("created_at",{ascending:false});
+ const {data,error}=await db.from("productions")
+  .select("*")
+  .order("created_at",{ascending:false});
 
-  if(error){
-    area.textContent="Błąd pobierania: "+error.message;
-    return;
-  }
+ if(error){
+  area.textContent="Błąd pobierania: "+error.message;
+  return;
+ }
 
-  if(!data || !data.length){
-    area.textContent="Nie dodano jeszcze żadnej produkcji.";
-    return;
-  }
+ if(!data || !data.length){
+  area.textContent="Nie dodano jeszcze żadnej produkcji.";
+  return;
+ }
 
-  area.innerHTML=data.map(p=>`
-    <div class="admin-item">
-      <strong>${esc(p.title)}</strong>
-      <p class="small muted">${p.type==="movie"?"Film":"Serial"} • ${p.published?"Opublikowany":"Ukryty"}</p>
-      <button onclick="openEpisodePanel('${p.id}','${esc(p.title)}')">ODCINKI</button>
-      <button class="secondary" onclick="toggleProductionPublished('${p.id}',${!p.published})">${p.published?"UKRYJ":"OPUBLIKUJ"}</button>
-      <button class="danger" onclick="deleteProduction('${p.id}')">USUŃ</button>
-    </div>
-  `).join("");
+ area.innerHTML=data.map(p=>`
+  <div class="admin-item">
+   <strong>${esc(p.title)}</strong>
+   <p class="small muted">${p.type==="movie"?"Film":"Serial"} • ${p.published?"Opublikowany":"Ukryty"}</p>
+   <button onclick="openEpisodePanel('${p.id}','${esc(p.title)}')">ODCINKI</button>
+   <button class="secondary" onclick="toggleProductionPublished('${p.id}',${!p.published})">${p.published?"UKRYJ":"OPUBLIKUJ"}</button>
+   <button class="danger" onclick="deleteProduction('${p.id}')">USUŃ</button>
+  </div>
+ `).join("");
 }
 
 async function createProduction(){
-  if(!currentUser || !isAdmin){
-    alert("Brak uprawnień administratora.");
-    return;
+ if(!currentUser || !isAdmin){
+  alert("Brak uprawnień administratora.");
+  return;
+ }
+
+ const title=document.getElementById("newTitle").value.trim();
+ const type=document.getElementById("newType").value;
+ const category=document.getElementById("newCategory").value.trim();
+ const description=document.getElementById("newDescription").value.trim();
+ const file=document.getElementById("newPoster").files[0];
+
+ if(!title){
+  setStatus("createStatus","Wpisz tytuł produkcji.");
+  return;
+ }
+
+ setStatus("createStatus","Zapisywanie produkcji...");
+
+ let posterPath=null;
+
+ if(file){
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  posterPath=currentUser.id+"/"+Date.now()+"-"+safeName;
+
+  const {error:uploadError}=await db.storage.from(BUCKET)
+   .upload(posterPath,file,{upsert:false});
+
+  if(uploadError){
+   setStatus("createStatus","Błąd plakatu: "+uploadError.message);
+   return;
   }
+ }
 
-  const title=document.getElementById("newTitle").value.trim();
-  const type=document.getElementById("newType").value;
-  const category=document.getElementById("newCategory").value.trim();
-  const description=document.getElementById("newDescription").value.trim();
-  const file=document.getElementById("newPoster").files[0];
+ const {error}=await db.from("productions").insert({
+  title,
+  type,
+  category,
+  description,
+  poster_url:posterPath,
+  published:false
+ });
 
-  if(!title){
-    setStatus("createStatus","Wpisz tytuł produkcji.");
-    return;
-  }
+ if(error){
+  setStatus("createStatus","Błąd zapisu: "+error.message);
+  return;
+ }
 
-  setStatus("createStatus","Zapisywanie produkcji...");
+ document.getElementById("newTitle").value="";
+ document.getElementById("newCategory").value="";
+ document.getElementById("newDescription").value="";
+ document.getElementById("newPoster").value="";
 
-  let posterPath=null;
-
-  if(file){
-    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    posterPath=currentUser.id+"/"+Date.now()+"-"+safeName;
-
-    const {error:uploadError}=await db.storage
-      .from(BUCKET).upload(posterPath,file,{upsert:false});
-
-    if(uploadError){
-      setStatus("createStatus","Błąd plakatu: "+uploadError.message);
-      return;
-    }
-  }
-
-  const {error}=await db.from("productions").insert({
-    title,type,category,description,
-    poster_url:posterPath,
-    published:false
-  });
-
-  if(error){
-    setStatus("createStatus","Błąd zapisu: "+error.message);
-    return;
-  }
-
-  document.getElementById("newTitle").value="";
-  document.getElementById("newCategory").value="";
-  document.getElementById("newDescription").value="";
-  document.getElementById("newPoster").value="";
-
-  setStatus("createStatus","Produkcja została dodana.");
-  await loadAdminProductions();
+ setStatus("createStatus","Produkcja została dodana.");
+ await loadAdminProductions();
 }
 
 async function toggleProductionPublished(id,published){
-  if(!isAdmin)return;
+ if(!isAdmin)return;
 
-  const {error}=await db.from("productions")
-    .update({published}).eq("id",id);
+ const {error}=await db.from("productions")
+  .update({published})
+  .eq("id",id);
 
-  if(error){
-    alert("Nie udało się zmienić publikacji: "+error.message);
-    return;
-  }
+ if(error){
+  alert("Nie udało się zmienić publikacji: "+error.message);
+  return;
+ }
 
-  await loadAdminProductions();
-  await loadPublishedProductions();
+ await loadAdminProductions();
+ await loadPublishedProductions();
 }
 
 async function deleteProduction(id){
-  if(!isAdmin)return;
-  if(!confirm("Czy na pewno chcesz usunąć tę produkcję i jej odcinki?"))return;
+ if(!isAdmin)return;
 
-  const {error}=await db.from("productions").delete().eq("id",id);
+ if(!confirm("Czy na pewno chcesz usunąć tę produkcję i jej odcinki?"))return;
 
-  if(error){
-    alert("Nie udało się usunąć: "+error.message);
-    return;
-  }
+ const {error}=await db.from("productions").delete().eq("id",id);
 
-  await loadAdminProductions();
-  await loadPublishedProductions();
+ if(error){
+  alert("Nie udało się usunąć: "+error.message);
+  return;
+ }
+
+ await loadAdminProductions();
+ await loadPublishedProductions();
 }
 
 function openEpisodePanel(id,title){
-  if(!isAdmin)return;
+ if(!isAdmin)return;
 
-  selectedProduction=id;
-  document.getElementById("episodeHeading").textContent="Odcinki: "+title;
-  document.getElementById("episodePanel").classList.remove("hidden");
-  document.getElementById("episodeNumber").value="1";
-  document.getElementById("episodeTitle").value="";
-  document.getElementById("episodeDescription").value="";
-  document.getElementById("episodeUrl").value="";
-  setStatus("episodeStatus","");
+ selectedProduction=id;
+
+ document.getElementById("episodeHeading").textContent="Odcinki: "+title;
+ document.getElementById("episodePanel").classList.remove("hidden");
+ document.getElementById("episodeNumber").value="1";
+ document.getElementById("episodeTitle").value="";
+ document.getElementById("episodeDescription").value="";
+ document.getElementById("episodeUrl").value="";
+
+ setStatus("episodeStatus","");
 }
 
 function closeEpisodePanel(){
-  selectedProduction=null;
-  document.getElementById("episodePanel").classList.add("hidden");
+ selectedProduction=null;
+ document.getElementById("episodePanel").classList.add("hidden");
 }
 
 async function createEpisode(){
-  if(!currentUser || !isAdmin || !selectedProduction)return;
+ if(!currentUser || !isAdmin || !selectedProduction)return;
 
-  const number=Number(document.getElementById("episodeNumber").value);
-  const title=document.getElementById("episodeTitle").value.trim();
-  const description=document.getElementById("episodeDescription").value.trim();
-  const videoUrl=document.getElementById("episodeUrl").value.trim();
+ const number=Number(document.getElementById("episodeNumber").value);
+ const title=document.getElementById("episodeTitle").value.trim();
+ const description=document.getElementById("episodeDescription").value.trim();
+ const videoUrl=document.getElementById("episodeUrl").value.trim();
 
-  if(!title || !Number.isInteger(number) || number<1){
-    setStatus("episodeStatus","Podaj prawidłowy numer i tytuł odcinka.");
+ if(!title || !Number.isInteger(number) || number<1){
+  setStatus("episodeStatus","Podaj prawidłowy numer i tytuł odcinka.");
+  return;
+ }
+
+ if(videoUrl){
+  try{
+   const parsed=new URL(videoUrl);
+   if(parsed.protocol!=="https:" && parsed.protocol!=="http:"){
+    setStatus("episodeStatus","Podaj prawidłowy adres filmu.");
     return;
+   }
+  }catch(e){
+   setStatus("episodeStatus","Adres filmu jest nieprawidłowy.");
+   return;
   }
+ }
 
-  setStatus("episodeStatus","Zapisywanie odcinka...");
+ setStatus("episodeStatus","Zapisywanie odcinka...");
 
-  const {error}=await db.from("episodes").insert({
-    production_id:selectedProduction,
-    episode_number:number,
-    title,
-    description,
-    video_url:videoUrl || null,
-    published:false
-  });
+ const {error}=await db.from("episodes").insert({
+  production_id:selectedProduction,
+  episode_number:number,
+  title,
+  description,
+  video_url:videoUrl || null,
+  published:false
+ });
 
-  if(error){
-    setStatus("episodeStatus","Błąd: "+error.message);
-    return;
-  }
+ if(error){
+  setStatus("episodeStatus","Błąd: "+error.message);
+  return;
+ }
 
-  setStatus("episodeStatus","Odcinek został dodany. Jest obecnie ukryty.");
-  document.getElementById("episodeNumber").value=String(number+1);
-  document.getElementById("episodeTitle").value="";
-  document.getElementById("episodeDescription").value="";
-  document.getElementById("episodeUrl").value="";
+ setStatus("episodeStatus","Odcinek został dodany. Jest obecnie ukryty.");
+ document.getElementById("episodeNumber").value=String(number+1);
+ document.getElementById("episodeTitle").value="";
+ document.getElementById("episodeDescription").value="";
+ document.getElementById("episodeUrl").value="";
 }
 
 /* URUCHOMIENIE APLIKACJI */
 async function initializeDramio(){
-  saveCoins();
-  saveFavorites();
-  renderCatalogs();
-  updateProfileUI();
+ saveCoins();
+ saveFavorites();
+ renderCatalogs();
+ updateProfileUI();
 
-  await loadPublishedProductions();
+ await loadPublishedProductions();
 
-  const {data,error}=await db.auth.getSession();
+ const {data,error}=await db.auth.getSession();
 
-  if(!error && data.session){
-    currentUser=data.session.user;
-    await afterLogin();
-  }
+ if(!error && data.session){
+  currentUser=data.session.user;
+  await afterLogin();
+ }
 }
 
 db.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_IN" && session){
-    currentUser=session.user;
-    setTimeout(()=>afterLogin(),0);
-  }
+ if(event==="SIGNED_IN" && session){
+  currentUser=session.user;
+  setTimeout(()=>afterLogin(),0);
+ }
 
-  if(event==="SIGNED_OUT"){
-    currentUser=null;
-    isAdmin=false;
-    updateProfileUI();
-  }
+ if(event==="SIGNED_OUT"){
+  currentUser=null;
+  isAdmin=false;
+  updateProfileUI();
+  loadContinueWatching();
+ }
 });
 
 initializeDramio().catch(error=>{
-  console.error("DRAMIO:",error);
+ console.error("DRAMIO:",error);
 });
 </script>
 </body>
